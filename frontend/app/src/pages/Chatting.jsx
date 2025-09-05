@@ -6,12 +6,25 @@ import axios from 'axios'
 
 function Chatting() {
 
-const [chat, setChat] = useState()
+const [chat, setChat] = useState("")
     
     const dispatch = useDispatch()
 const user = useSelector((state)=>{
     return state.user
 })
+const currentUserId = user.userData?._id
+const fetchMessages = async()=>{
+    try{
+        const res = await axios.get(`${FRONTEND_URL}/chat/all/${user.selectedUser._id}`,{
+            withCredentials: true
+        })
+        dispatch(setmessages(res.data.allmessages))
+    }
+     catch(e){
+    console.log(e.message)
+}
+}
+
 const sendMessage = async(e)=>{
     e.preventDefault()
     try{
@@ -21,6 +34,7 @@ const sendMessage = async(e)=>{
             withCredentials: true
         })
         setChat("")
+        await fetchMessages()
     }
     catch(e){
         console.log(e.message)
@@ -28,33 +42,21 @@ const sendMessage = async(e)=>{
 }
 
 useEffect(()=>{
-    const fetchMessages = async()=>{
-        try{
-            const res = await axios.get(`${FRONTEND_URL}/chat/all/${user.selectedUser._id}`,{
-                withCredentials: true
-            })
-            console.log(res.data.allmessages)
-            dispatch(setmessages(res.data.allmessages))
-        }
-         catch(e){
-        console.log(e.message)
-    }
-    } 
+    if(!user.selectedUser) return
     fetchMessages()
-   
-
 }, [user.selectedUser])
   return (
     <div className='text-white p-3 flex flex-col gap-2  '>
-        <div className='bg-white text-black text-xl font-bold flex justify-center'>{user.selectedUser.email}</div>
-        <div className='text-white flex flex-col  gap-3  '>
+        <div className='bg-white text-black text-xl font-bold flex justify-center'>{user.selectedUser?.email || ''}</div>
+        <div className='text-white flex flex-col gap-3 w-full '>
             {
                 user.messages && user.messages.length>0 &&
                         
-                    user.messages.map((message)=>{
-                        const isMe= message.senderId._id===user.userData._id
+                    user.messages.map((message, index)=>{
+                        const senderIdValue = typeof message.senderId === 'string' ? message.senderId : message.senderId?._id
+                        const isMe= senderIdValue===currentUserId
                         return (
-                            <div className={`flex ${isMe?`justify-end`:`justify-start`}`}>
+                            <div key={message._id || index} className={`flex w-full ${isMe?`justify-end`:`justify-start`}`}>
                                 <div className='border p-2 rounded'>  
                                     {message.message}
 

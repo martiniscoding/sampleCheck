@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo } from 'react'
+import axios from 'axios'
 import { Navigate, Route, Routes, useFetcher } from 'react-router-dom'
 import Singin from './pages/signin'
 import Signup from './pages/signup'
@@ -7,13 +8,29 @@ import ChatPage from './pages/ChatPage'
 import { useDispatch, useSelector } from 'react-redux'
 import Signin from './pages/signin'
 import { io } from 'socket.io-client'
-import { setOnlineUsers, setsocket } from './redux/userSlice'
+import { setOnlineUsers, setsocket, setUserdata } from './redux/userSlice'
+import { FRONTEND_URL } from '../URL'
 
 function App() {
   const dispatch = useDispatch()
   const user = useSelector((state)=>{
     return state.user
   })
+
+  useEffect(()=>{
+    if(user.userData) return
+    const bootstrapUser = async()=>{
+      try{
+        const res = await axios.get(`${FRONTEND_URL}/auth/get`, { withCredentials:true })
+        if(res.data?.user){
+          dispatch(setUserdata(res.data.user))
+        }
+      }catch(e){
+        // ignore if not authenticated
+      }
+    }
+    bootstrapUser()
+  },[])
 
   useEffect(()=>{
     if(!user.userData) return 

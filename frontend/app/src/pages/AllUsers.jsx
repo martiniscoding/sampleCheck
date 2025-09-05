@@ -16,7 +16,7 @@ function AllUsers() {
   return (
     <div className='m-4 flex flex-col gap-5'>
         <div className='text-xl font-bold'>
-            your email : {user.userData.email}
+            your email : {user.userData?.email || ''}
         </div>
         <div className='flex flex-col gap-4 '>
             {
@@ -24,8 +24,8 @@ function AllUsers() {
 
                 user.users.map((u)=>{
                     return (
-                        <div className='relative flex  '>
-                            <div key={u._id} className='font-bold w-full bg-white rounded py-2' onClick={()=>{
+                        <div key={u._id} className='relative flex  '>
+                            <div className='font-bold w-full bg-white rounded py-2' onClick={()=>{
                             clickedOnUser(u)
                         }}>
                             {u.email}
