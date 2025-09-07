@@ -28,13 +28,15 @@ const fetchMessages = async()=>{
 const sendMessage = async(e)=>{
     e.preventDefault()
     try{
+        
         const res = await axios.post(`${FRONTEND_URL}/chat/${user.selectedUser._id}`, {
             message: chat
         }, {
             withCredentials: true
         })
-        setChat("")
-        await fetchMessages()
+         fetchMessages()
+  setChat("")
+        
     }
     catch(e){
         console.log(e.message)
@@ -42,13 +44,22 @@ const sendMessage = async(e)=>{
 }
 
 useEffect(()=>{
-    if(!user.selectedUser) return
+     
+   user.socket.on("new-message", () => {
+    fetchMessages()
+})
+   
+  
+ },[user.socket])///even if you dont use user.scoket tb bhi chal jayga cause is page tk ane me user.socket define hochuka hai app.jsx me hi 
+
+useEffect(()=>{
+   
     fetchMessages()
 }, [user.selectedUser])
   return (
     <div className='text-white p-3 flex flex-col gap-2  '>
         <div className='bg-white text-black text-xl font-bold flex justify-center'>{user.selectedUser?.email || ''}</div>
-        <div className='text-white flex flex-col gap-3 w-full '>
+        <div className='text-white flex flex-col gap-3 w-full bg-black flex-1 '>
             {
                 user.messages && user.messages.length>0 &&
                         

@@ -1,4 +1,6 @@
+import { Socket } from "socket.io";
 import { Message } from "../models/message.model.js";
+import { getSocketId, io } from "../socket.js";
 
 export const sendMessage = async (req, res) => {
   try {
@@ -11,6 +13,11 @@ export const sendMessage = async (req, res) => {
       recieverId: recieverid,
       message: message,
     });
+    const socketid = getSocketId(recieverid)
+    console.log(`reciver socket id is `, socketid)
+    if(socketid){
+      io.to(socketid).emit("new-message", createMessage)
+    }
     res.status(200).json({
       message: createMessage,
     });
@@ -39,6 +46,8 @@ export const getAllMessages = async (req, res) => {
     })
       .populate("senderId")
       .populate("recieverId");
+    
+
     res.status(200).json({
       allmessages: getAllMessages,
     });

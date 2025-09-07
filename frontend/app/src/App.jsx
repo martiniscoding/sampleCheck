@@ -18,7 +18,7 @@ function App() {
   })
 
   useEffect(()=>{
-    if(user.userData) return
+    if(!user.userData) return
     const bootstrapUser = async()=>{
       try{
         const res = await axios.get(`${FRONTEND_URL}/auth/get`, { withCredentials:true })
@@ -41,12 +41,14 @@ function App() {
     })
     dispatch(setsocket(socket))
     return ()=>{
+     
       socket.disconnect()
     }
   },[user.userData])
   useEffect(()=>{
     if(!user.socket) return 
     user.socket.on("online", (onlineusers)=>{
+       alert(`disconect the socket`)
       dispatch(setOnlineUsers(onlineusers))
 
     })

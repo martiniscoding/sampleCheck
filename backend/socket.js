@@ -14,8 +14,16 @@ const userSocketMap ={
 
 }
 
+export const getSocketId= (userid)=>{
+    return userSocketMap[userid]
+
+
+}
+
+
 io.on("connection", (socket)=>{
     const id = socket.handshake.query.userid
+    console.log(`your id is`, socket.id)
 
     if(id!=undefined){
         userSocketMap[id]=socket.id
@@ -27,6 +35,7 @@ io.on("connection", (socket)=>{
         delete userSocketMap[id]
         console.log(`user left`)
     })
+    
     
    
 })
